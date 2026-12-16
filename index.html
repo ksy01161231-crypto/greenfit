@@ -1066,18 +1066,31 @@
       }
 
       function getExMedia(id) {
-        const cardioIds = ["jumpingjack", "burpee", "kneeup"];
-        const coreIds = ["plank", "sideplank", "mountain", "bridge", "bicycle", "legraise", "kneepushup"];
-        if (cardioIds.includes(id)) return "ex_cardio_coach.mp4";
-        return coreIds.includes(id) ? "ex_core_coach.mp4" : "ex_coach.mp4";
+        const map = {
+          squat: "ex_coach.mp4",
+          jumpingjack: "ex_cardio_coach.mp4",
+          plank: "ex_core_coach.mp4",
+          mountain: "ex_core_coach.mp4"
+        };
+        return map[id] || "";
       }
-      function getStretchMedia(cat) {
-        return cat === "목 · 어깨" ? "stretch_coach.mp4" : "stretch_lower_coach.mp4";
+      function getStretchMedia(id) {
+        const map = {
+          s1: "stretch_coach.mp4",
+          s5: "stretch_lower_coach.mp4",
+          s12: "stretch_lower_coach.mp4"
+        };
+        return map[id] || "";
       }
       function getMassageMedia(idx) {
-        return idx < 4 || idx === 11 ? "massage_coach.mp4" : "massage_lymph_coach.mp4";
+        if (idx === 1) return "massage_coach.mp4";
+        if (idx === 5 || idx === 9) return "massage_lymph_coach.mp4";
+        return "";
       }
       function renderCoachMedia(src, label) {
+        if (!src) {
+          return `<div style="margin:10px 0; padding:10px 12px; border-radius:11px; background:#f2f8f5; border:1px dashed #b9dec9; font-size:12.5px; color:#3d6b53; font-weight:700;">🎬 이 동작의 앞·옆 시범 영상은 순차 추가 중이에요! 아래 순서대로 따라해 보세요.</div>`;
+        }
         if (src.endsWith(".mp4")) {
           return `<div style="margin:10px 0; border-radius:12px; overflow:hidden; background:#141a17;"><video src="${src}" autoplay loop muted playsinline controls style="width:100%; display:block; max-height:220px; object-fit:cover;"></video><div style="padding:6px 10px; font-size:11.5px; font-weight:700; color:#d8f5e5; background:#1f382b;">${label}</div></div>`;
         }
@@ -1144,7 +1157,7 @@
               <span class="acc-arrow" style="font-size:12px; color:#5a7467; flex-shrink:0;">▼</span>
             </div>
             <div class="acc-body hidden">
-              ${renderCoachMedia(getStretchMedia(s.cat), "🧘‍♀️ 165cm 여자 코치 스트레칭 시범")}
+              ${renderCoachMedia(getStretchMedia(s.id), "🧘‍♀️ 165cm 여자 코치 스트레칭 시범")}
               <div class="guide-benefit">✨ <b>좋아지는 곳:</b> ${s.benefit}</div>
               <div class="guide-steps">${s.steps.join("<br>")}</div>
               <div class="guide-tip">🌿 주의: ${s.tip}</div>
