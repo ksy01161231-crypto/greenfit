@@ -1066,7 +1066,9 @@
       }
 
       function getExMedia(id) {
-        const coreIds = ["burpee", "plank", "sideplank", "mountain", "bridge", "bicycle", "legraise", "kneepushup"];
+        const cardioIds = ["jumpingjack", "burpee", "kneeup"];
+        const coreIds = ["plank", "sideplank", "mountain", "bridge", "bicycle", "legraise", "kneepushup"];
+        if (cardioIds.includes(id)) return "ex_cardio_coach.mp4";
         return coreIds.includes(id) ? "ex_core_coach.mp4" : "ex_coach.mp4";
       }
       function getStretchMedia(cat) {
