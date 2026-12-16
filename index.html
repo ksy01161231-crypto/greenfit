@@ -1,0 +1,1254 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>🌿 그린핏</title>
+<style>
+  :root {
+    --bg: linear-gradient(155deg, #f1faf4 0%, #eaf6f1 52%, #f8fbf2 100%);
+    --card: rgba(255, 255, 255, 0.97);
+    --ink: #1f2d24;
+    --ink-soft: #54685b;
+    --pink: #2f9e66;
+    --pink-soft: #e3f6eb;
+    --sky: #4a9e8c;
+    --sky-soft: #e2f5f0;
+    --line: #dcebe1;
+  }
+
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    min-height: 100%;
+    font-family: "Pretendard", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+    background: var(--bg);
+    background-attachment: fixed;
+    color: var(--ink);
+    overscroll-behavior-y: contain;
+  }
+
+  body {
+    padding: calc(28px + env(safe-area-inset-top, 0px)) 14px calc(76px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .app { max-width: 540px; margin: 0 auto; }
+
+  .topbar { text-align: center; margin-bottom: 12px; }
+  .app-title {
+    margin: 0;
+    font-size: 25px;
+    font-weight: 900;
+    color: #1f3b2c;
+    letter-spacing: -0.02em;
+  }
+  .clock-pill {
+    display: inline-block;
+    margin-top: 6px;
+    padding: 5px 12px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.9);
+    border: 1.5px solid #c6e3cf;
+    color: #2f5940;
+    font-size: 13.5px;
+    font-weight: 700;
+  }
+
+  /* 상단 칼로리 요약 */
+  .summary-card {
+    background: linear-gradient(135deg, #e1f6ea 0%, #ecf8e4 100%);
+    border: 1.5px solid #c3e4cf;
+    border-radius: 22px;
+    padding: 15px 14px;
+    margin-bottom: 12px;
+    box-shadow: 0 8px 22px rgba(40, 88, 56, 0.08);
+  }
+
+  .cal-main {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 8px;
+  }
+  .cal-remain-label { font-size: 14px; font-weight: 700; color: #365641; }
+  .cal-remain-val { font-size: 26px; font-weight: 900; color: #1c7c4d; }
+
+  .progress-track {
+    width: 100%;
+    height: 11px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.78);
+    overflow: hidden;
+    margin-bottom: 10px;
+  }
+  .progress-fill {
+    height: 100%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #3bbd7c 0%, #86d16a 100%);
+    width: 0%;
+    transition: width 0.25s ease;
+  }
+
+  .cal-stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+    text-align: center;
+  }
+  .stat-box {
+    background: rgba(255, 255, 255, 0.78);
+    border-radius: 13px;
+    padding: 8px 4px;
+  }
+  .stat-box small { display: block; font-size: 12px; color: var(--ink-soft); font-weight: 600; }
+  .stat-box strong { font-size: 15.5px; font-weight: 800; color: #2b2338; }
+
+  /* 4개 탭 */
+  .nav-tabs {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 5px;
+    background: rgba(255, 255, 255, 0.85);
+    padding: 5px;
+    border-radius: 16px;
+    border: 1.5px solid #eaddeb;
+    margin-bottom: 12px;
+  }
+  .nav-tab {
+    border: none;
+    background: transparent;
+    color: #5b526d;
+    font-family: inherit;
+    font-size: 13.5px;
+    font-weight: 800;
+    padding: 9px 2px;
+    border-radius: 12px;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .nav-tab.active {
+    background: linear-gradient(135deg, #d7f3e3 0%, #e7f6d8 100%);
+    color: #1c3d29;
+    box-shadow: 0 3px 10px rgba(40, 80, 50, 0.1);
+  }
+
+  .hidden { display: none !important; }
+
+  .panel {
+    background: var(--card);
+    border-radius: 20px;
+    padding: 15px;
+    margin-bottom: 12px;
+    border: 1.5px solid var(--line);
+    box-shadow: 0 6px 18px rgba(70, 50, 85, 0.06);
+  }
+
+  .panel-title {
+    margin: 0 0 10px;
+    font-size: 17px;
+    font-weight: 800;
+    color: #2f223d;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .row-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 8px; }
+  .row-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 8px; }
+
+  label.fl { display: block; font-size: 12.5px; font-weight: 700; color: var(--ink-soft); margin-bottom: 4px; }
+  input.inp, select.inp {
+    width: 100%;
+    border: 1.5px solid #dfd3e8;
+    border-radius: 12px;
+    padding: 10px 11px;
+    font-family: inherit;
+    font-size: 15px;
+    color: var(--ink);
+    background: #fff;
+  }
+
+  .btn-main {
+    width: 100%;
+    border: none;
+    border-radius: 13px;
+    padding: 12px;
+    font-family: inherit;
+    font-size: 15.5px;
+    font-weight: 800;
+    color: #193826;
+    background: linear-gradient(135deg, #b8eccb 0%, #d9f3bd 100%);
+    cursor: pointer;
+  }
+  .btn-sub {
+    border: 1.5px solid #dfd2e8;
+    background: #faf7fc;
+    color: #46385c;
+    border-radius: 11px;
+    padding: 8px 11px;
+    font-family: inherit;
+    font-size: 13.5px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+  .chip {
+    border: 1px solid #e1d5ea;
+    background: #faf7fc;
+    color: #544768;
+    border-radius: 999px;
+    padding: 6px 11px;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .chip.active {
+    background: #3d2c54;
+    color: #fff;
+    border-color: #3d2c54;
+  }
+
+  /* 음식 검색 결과 */
+  .food-results {
+    max-height: 210px;
+    overflow-y: auto;
+    border: 1px solid #eee4f2;
+    border-radius: 13px;
+    margin-bottom: 10px;
+  }
+  .food-pick {
+    width: 100%;
+    border: none;
+    border-bottom: 1px solid #f3ecf7;
+    background: #fff;
+    padding: 10px 12px;
+    text-align: left;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-family: inherit;
+    cursor: pointer;
+  }
+  .food-pick:last-child { border-bottom: none; }
+  .food-pick strong { font-size: 14.5px; color: #2b2238; display: block; }
+  .food-pick small { font-size: 12px; color: var(--ink-soft); }
+  .food-pick span { font-size: 14.5px; font-weight: 800; color: #c73774; white-space: nowrap; }
+
+  .photo-preview {
+    width: 100%;
+    max-height: 210px;
+    object-fit: cover;
+    border-radius: 14px;
+    margin: 8px 0;
+    border: 1.5px solid #ecdceb;
+  }
+
+  .prompt-link {
+    display: block;
+    text-align: center;
+    text-decoration: none;
+    margin-top: 8px;
+    padding: 10px 12px;
+    border-radius: 12px;
+    background: #fff3f8;
+    border: 1.5px dashed #e78ab1;
+    color: #a6295f;
+    font-size: 13.5px;
+    font-weight: 800;
+  }
+
+  /* 기록 아이템 */
+  .log-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 0;
+    border-bottom: 1px solid #f1e9f5;
+  }
+  .log-item:last-child { border-bottom: none; }
+  .log-thumb {
+    width: 48px;
+    height: 48px;
+    border-radius: 10px;
+    object-fit: cover;
+    flex-shrink: 0;
+  }
+  .del-btn {
+    border: 1px solid #efc6d7;
+    background: #fff;
+    color: #b43065;
+    border-radius: 8px;
+    padding: 4px 8px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+
+  /* 따라하기 운동 & 스트레칭 카드 */
+  .guide-card {
+    background: #fdfbff;
+    border: 1.5px solid #eadfef;
+    border-radius: 17px;
+    padding: 14px;
+    margin-bottom: 11px;
+  }
+  .guide-head {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    margin-bottom: 8px;
+  }
+  .svg-box {
+    width: 96px;
+    height: 74px;
+    border-radius: 13px;
+    background: linear-gradient(135deg, #fff0f7 0%, #ebf5ff 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    border: 1px solid #edd9ea;
+  }
+  .guide-name { margin: 0 0 3px; font-size: 16.5px; font-weight: 800; color: #2b203b; }
+  .guide-part {
+    display: inline-block;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 3px 8px;
+    border-radius: 999px;
+    background: #e6f2ff;
+    color: #24619e;
+  }
+  .guide-benefit {
+    font-size: 14px;
+    line-height: 1.55;
+    color: #3b324a;
+    background: #fff7fb;
+    border-radius: 11px;
+    padding: 8px 10px;
+    margin-bottom: 8px;
+  }
+  .guide-steps {
+    font-size: 14px;
+    line-height: 1.6;
+    color: #2d263a;
+    margin: 0 0 8px;
+  }
+  .guide-tip {
+    font-size: 13px;
+    font-weight: 700;
+    color: #7c4d12;
+    background: #fff7e2;
+    padding: 7px 10px;
+    border-radius: 10px;
+    margin-bottom: 9px;
+  }
+
+  .timer-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    background: #f4effa;
+    padding: 8px 11px;
+    border-radius: 12px;
+  }
+  .timer-num { font-size: 19px; font-weight: 900; color: #362354; font-variant-numeric: tabular-nums; }
+  .timer-btns { display: flex; gap: 6px; }
+
+  .toast {
+    position: fixed;
+    left: 50%;
+    bottom: calc(74px + env(safe-area-inset-bottom, 0px));
+    transform: translateX(-50%);
+    background: rgba(42, 30, 58, 0.92);
+    color: #fff;
+    padding: 9px 16px;
+    border-radius: 999px;
+    font-size: 13.5px;
+    font-weight: 700;
+    z-index: 990;
+  }
+</style>
+  <link rel="manifest" href="./manifest.json" />
+  <meta name="theme-color" content="#32b87a" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <h1 class="app-title">🌿 그린핏 (GREEN FIT)</h1>
+      <div class="clock-pill" id="liveClock">📅 불러오는 중...</div>
+    </header>
+
+    <!-- 오늘의 칼로리 요약 -->
+    <section class="summary-card">
+      <div class="cal-main">
+        <span class="cal-remain-label">오늘 남은 섭취 가능 칼로리</span>
+        <span class="cal-remain-val" id="remainCal">1,500 kcal</span>
+      </div>
+      <div class="progress-track"><div class="progress-fill" id="calProgress"></div></div>
+      <div class="cal-stats">
+        <div class="stat-box"><small>🎯 목표</small><strong id="goalCalText">1,500</strong></div>
+        <div class="stat-box"><small>🍽️ 먹음</small><strong id="eatenCalText">0</strong></div>
+        <div class="stat-box"><small>🔥 운동</small><strong id="burnedCalText">0</strong></div>
+      </div>
+    </section>
+
+    <!-- 4개 탭 -->
+    <nav class="nav-tabs" role="tablist">
+      <button type="button" class="nav-tab active" data-tab="food">🍽️ 식단</button>
+      <button type="button" class="nav-tab" data-tab="workout">🏃‍♀️ 운동</button>
+      <button type="button" class="nav-tab" data-tab="stretch">🧘‍♀️ 스트레칭</button>
+      <button type="button" class="nav-tab" data-tab="massage">💆‍♀️ 안마</button>
+    </nav>
+
+    <!-- 1. 식단 & 신체정보 -->
+    <section id="tab-food">
+      <!-- 내 키·몸무게 -->
+      <div class="panel">
+        <div class="panel-title">
+          <span>📏 내 키 · 몸무게 · 하루 평균 식사량</span>
+          <button type="button" id="toggleBodyBtn" class="btn-sub" style="padding:5px 9px; font-size:12.5px;">접기 ▲</button>
+        </div>
+        <div id="bodyFormWrap">
+          <div class="row-3">
+            <div><label class="fl">키 (cm)</label><input type="number" id="bHeight" class="inp" value="162" /></div>
+            <div><label class="fl">현재 몸무게(kg)</label><input type="number" id="bWeight" class="inp" value="55" step="0.1" /></div>
+            <div><label class="fl">목표 몸무게(kg)</label><input type="number" id="bGoalW" class="inp" value="50" step="0.1" /></div>
+          </div>
+          <div class="row-3">
+            <div><label class="fl">나이</label><input type="number" id="bAge" class="inp" value="25" /></div>
+            <div>
+              <label class="fl">성별</label>
+              <select id="bGender" class="inp">
+                <option value="f" selected>여성</option>
+                <option value="m">남성</option>
+              </select>
+            </div>
+            <div>
+              <label class="fl">평소 활동량</label>
+              <select id="bAct" class="inp">
+                <option value="1.2">적음 (앉아서 생활)</option>
+                <option value="1.375" selected>보통 (주 1~3회 걷기)</option>
+                <option value="1.55">활발 (주 3~5회 운동)</option>
+              </select>
+            </div>
+          </div>
+          <div style="margin-bottom:8px;">
+            <button type="button" id="saveBodyBtn" class="btn-main" style="padding:10px;">계산 및 저장</button>
+          </div>
+          <div id="bmrInfo" style="font-size:13px; color:#574b6c; background:#faf6fd; padding:8px 10px; border-radius:11px; line-height:1.5;"></div>
+        </div>
+      </div>
+
+      <!-- 음식 사진 & 칼로리 입력 -->
+      <div class="panel">
+        <div class="panel-title"><span>📸 오늘 먹은 음식 기록하기</span></div>
+        <div style="display:flex; gap:8px; margin-bottom:8px;">
+          <label class="btn-sub" style="flex:1; text-align:center;">
+            📷 음식 사진 올리기
+            <input type="file" id="foodPhotoInp" accept="image/*" style="display:none;" />
+          </label>
+          <button type="button" id="clearPhotoBtn" class="btn-sub hidden">사진 지우기</button>
+        </div>
+        <img id="foodPhotoPreview" class="photo-preview hidden" alt="음식 사진 미리보기" />
+        <div id="photoGuessBox" class="hidden" style="background:#f3fbf6; border:1.5px solid #bfe3cb; border-radius:13px; padding:10px 11px; margin-bottom:10px;">
+          <div id="photoGuessTitle" style="font-size:13px; font-weight:800; color:#1c6e44; margin-bottom:6px;"></div>
+          <div id="photoGuessChips" class="chips" style="margin-bottom:0;"></div>
+        </div>
+
+        <div class="chips" id="foodCatChips">
+          <button type="button" class="chip active" data-fcat="all">전체</button>
+          <button type="button" class="chip" data-fcat="세계음식">🌍 세계음식</button>
+          <button type="button" class="chip" data-fcat="밥·덮밥">밥·덮밥</button>
+          <button type="button" class="chip" data-fcat="면·분식">면·분식</button>
+          <button type="button" class="chip" data-fcat="국·찌개">국·찌개</button>
+          <button type="button" class="chip" data-fcat="고기·반찬">고기·반찬</button>
+          <button type="button" class="chip" data-fcat="빵·양식">빵·양식</button>
+          <button type="button" class="chip" data-fcat="과일·간식">과일·간식</button>
+          <button type="button" class="chip" data-fcat="음료·카페">음료·카페</button>
+        </div>
+
+        <input type="text" id="foodSearch" class="inp" placeholder="음식 이름 검색 (예: 김밥, 아메리카노, 치킨, 떡볶이)" style="margin-bottom:8px;" />
+        <div class="food-results" id="foodResults"></div>
+
+        <div class="row-3">
+          <div style="grid-column: span 2;"><label class="fl">선택 / 직접 입력 음식명</label><input type="text" id="foodNameInp" class="inp" placeholder="예: 떡볶이 1인분" /></div>
+          <div><label class="fl">칼로리 (kcal)</label><input type="number" id="foodKcalInp" class="inp" placeholder="390" /></div>
+        </div>
+        <div class="row-2">
+          <div>
+            <label class="fl">먹은 양 (인분)</label>
+            <select id="foodRatio" class="inp">
+              <option value="0.5">0.5인분 (반만)</option>
+              <option value="1" selected>1인분 (기본)</option>
+              <option value="1.5">1.5인분</option>
+              <option value="2">2인분</option>
+            </select>
+          </div>
+          <div style="display:flex; align-items:flex-end;">
+            <button type="button" id="addFoodBtn" class="btn-main" style="padding:10px;">+ 식단 추가</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 오늘 먹은 목록 -->
+      <div class="panel">
+        <div class="panel-title">
+          <span>🥗 오늘 먹은 기록</span>
+          <span id="macroSummary" style="font-size:12.5px; color:#6b5c82;"></span>
+        </div>
+        <div id="foodLogList"></div>
+      </div>
+    </section>
+
+    <!-- 2. 운동 기록 & 따라하기 -->
+    <section id="tab-workout" class="hidden">
+      <div class="panel">
+        <div class="panel-title"><span>⏱️ 오늘 한 운동 기록하기</span></div>
+        <div style="margin-bottom:8px;">
+          <label class="fl">운동 종류</label>
+          <select id="exSelect" class="inp"></select>
+        </div>
+        <div class="row-2">
+          <div><label class="fl">운동한 시간 (분)</label><input type="number" id="exMinInp" class="inp" value="30" /></div>
+          <div style="display:flex; align-items:flex-end;">
+            <button type="button" id="addExBtn" class="btn-main" style="padding:10px;">+ 운동 기록 (<span id="exEstCal">0</span> kcal)</button>
+          </div>
+        </div>
+        <div id="exLogList" style="margin-top:8px;"></div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title"><span>🔥 보고 따라하는 홈트 (14종 · 어디에 좋은지 + 타이머)</span></div>
+        <div style="margin-bottom:12px; border-radius:14px; overflow:hidden; background:#141a17;">
+          <video src="ex_coach.mp4" autoplay loop muted playsinline controls style="width:100%; display:block; max-height:240px; object-fit:cover;"></video>
+          <div style="padding:7px 11px; font-size:12px; font-weight:700; color:#d8f5e5; background:#1f382b;">🏋️‍♂️ 남자 코치 시범 영상 (185cm 탄탄한 홈트 자세)</div>
+        </div>
+        <div id="followWorkoutList"></div>
+      </div>
+    </section>
+
+    <!-- 3. 스트레칭 전용 -->
+    <section id="tab-stretch" class="hidden">
+      <div class="panel">
+        <div class="panel-title"><span>🧘‍♀️ 부위별 스트레칭 (16종)</span></div>
+        <div style="margin-bottom:12px; border-radius:14px; overflow:hidden; background:#141a17;">
+          <video src="stretch_coach.mp4" autoplay loop muted playsinline controls style="width:100%; display:block; max-height:240px; object-fit:cover;"></video>
+          <div style="padding:7px 11px; font-size:12px; font-weight:700; color:#d8f5e5; background:#1f382b;">🧘‍♀️ 여자 코치 시범 영상 (165cm 슬림 스트레칭)</div>
+        </div>
+        <div class="chips" id="stretchCatChips">
+          <button type="button" class="chip active" data-scat="all">전체</button>
+          <button type="button" class="chip" data-scat="목 · 어깨">목 · 어깨</button>
+          <button type="button" class="chip" data-scat="허리 · 골반">허리 · 골반</button>
+          <button type="button" class="chip" data-scat="하체 · 붓기">하체 · 붓기</button>
+        </div>
+        <div id="stretchList"></div>
+      </div>
+    </section>
+
+    <!-- 4. 안마 · 지압 가이드 -->
+    <section id="tab-massage" class="hidden">
+      <div class="panel">
+        <div class="panel-title"><span>💆‍♀️ 증상별 안마 · 지압 (12종)</span></div>
+        <div style="margin-bottom:12px; border-radius:14px; overflow:hidden; background:#141a17;">
+          <video src="massage_coach.mp4" autoplay loop muted playsinline controls style="width:100%; display:block; max-height:240px; object-fit:cover;"></video>
+          <div style="padding:7px 11px; font-size:12px; font-weight:700; color:#d8f5e5; background:#1f382b;">💆‍♀️ 여자 코치 시범 영상 (목·어깨 셀프 지압)</div>
+        </div>
+        <div id="massageList"></div>
+      </div>
+    </section>
+  </div>
+
+  <!-- BGM & 음량 조절 위젯 (명시적 재생/정지 버튼) -->
+  <style>
+    .bgm-fab-wrap {
+      position: fixed;
+      right: 14px;
+      bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+      z-index: 950;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-direction: row-reverse;
+    }
+    .bgm-fab {
+      height: 40px;
+      padding: 0 13px;
+      border-radius: 999px;
+      border: 1.5px solid #ebb2cc;
+      background: rgba(255, 255, 255, 0.94);
+      color: #8f2456;
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      box-shadow: 0 4px 12px rgba(80, 40, 70, 0.16);
+      backdrop-filter: blur(8px);
+      cursor: pointer;
+    }
+    .bgm-vol-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      border: 1.5px solid #c3dcf2;
+      background: rgba(255, 255, 255, 0.94);
+      color: #296299;
+      font-size: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 12px rgba(40, 60, 90, 0.14);
+      cursor: pointer;
+    }
+    .bgm-panel {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.97);
+      color: #342840;
+      padding: 6px 11px;
+      border-radius: 999px;
+      border: 1.5px solid #ebb2cc;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.15);
+      font-size: 12.5px;
+      font-weight: 700;
+    }
+    .bgm-panel.hidden { display: none !important; }
+    .bgm-range { width: 82px; accent-color: #e45d94; cursor: pointer; }
+  </style>
+  <div class="bgm-fab-wrap">
+    <button type="button" class="bgm-fab" id="bgmPlayBtn">▶️ 배경음</button>
+    <button type="button" class="bgm-vol-btn" id="bgmGearBtn" aria-label="음량 조절">🎚️</button>
+    <div class="bgm-panel hidden" id="bgmPanel">
+      <span>음량</span>
+      <input type="range" class="bgm-range" id="bgmVolRange" min="0" max="100" value="20" aria-label="배경음 크기" />
+      <span id="bgmVolTxt" style="min-width:30px; text-align:right;">20%</span>
+    </div>
+  </div>
+  <audio id="appBgmAudio" src="./bgm.mp3" loop preload="auto"></audio>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="./diet-data.js"></script>
+  <script>
+    (function () {
+      const DATA = window.DIET_DATA || { foods: [], exercises: [], followWorkouts: [], stretches: [], massages: [] };
+      const BODY_KEY = "pf_body_v1";
+      const FOOD_KEY = "pf_food_logs_v1";
+      const EX_KEY = "pf_ex_logs_v1";
+      const TAB_KEY = "pf_active_tab";
+      const WEEKDAYS = ["일", "월", "화", "수", "목", "금", "토"];
+
+      let activeTab = "food";
+      let foodCat = "all";
+      let stretchCat = "all";
+      let currentPhotoData = "";
+      let selectedBaseFood = null;
+      let timerHandles = {};
+
+      function todayKey() {
+        const d = new Date();
+        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+      }
+
+      function showToast(msg) {
+        const t = document.getElementById("toast");
+        t.textContent = msg;
+        t.classList.remove("hidden");
+        setTimeout(() => t.classList.add("hidden"), 2200);
+      }
+
+      // 실시간 시계
+      function updateClock() {
+        const el = document.getElementById("liveClock");
+        const now = new Date();
+        const h24 = now.getHours();
+        const ampm = h24 < 12 ? "오전" : "오후";
+        const h12 = h24 % 12 === 0 ? 12 : h24 % 12;
+        el.textContent = `📅 ${now.getFullYear()}년 ${now.getMonth() + 1}월 ${now.getDate()}일 (${WEEKDAYS[now.getDay()]}) · ${ampm} ${h12}:${String(now.getMinutes()).padStart(2, "0")}`;
+      }
+      updateClock();
+      setInterval(updateClock, 15000);
+
+      // 탭 전환
+      function switchTab(tab) {
+        activeTab = tab;
+        document.querySelectorAll(".nav-tab").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
+        ["food", "workout", "stretch", "massage"].forEach(k => {
+          document.getElementById("tab-" + k).classList.toggle("hidden", k !== tab);
+        });
+        try { localStorage.setItem(TAB_KEY, tab); } catch (e) {}
+      }
+      document.querySelectorAll(".nav-tab").forEach(b => b.addEventListener("click", () => switchTab(b.dataset.tab)));
+
+      // 신체 정보 & 목표 칼로리 (Mifflin-St Jeor)
+      function getBody() {
+        try {
+          const raw = JSON.parse(localStorage.getItem(BODY_KEY) || "null");
+          if (raw) return raw;
+        } catch (e) {}
+        return { h: 162, w: 55, gw: 50, age: 25, gender: "f", act: 1.375 };
+      }
+      function calcTargets(b) {
+        const bmr = Math.round(10 * b.w + 6.25 * b.h - 5 * b.age + (b.gender === "m" ? 5 : -161));
+        const tdee = Math.round(bmr * b.act);
+        const goal = Math.max(1200, b.gw < b.w ? tdee - 400 : tdee);
+        return { bmr, tdee, goal };
+      }
+      function loadBodyUI() {
+        const b = getBody();
+        document.getElementById("bHeight").value = b.h;
+        document.getElementById("bWeight").value = b.w;
+        document.getElementById("bGoalW").value = b.gw;
+        document.getElementById("bAge").value = b.age;
+        document.getElementById("bGender").value = b.gender;
+        document.getElementById("bAct").value = String(b.act);
+        const t = calcTargets(b);
+        document.getElementById("bmrInfo").innerHTML = `기초대사량 <b>${t.bmr.toLocaleString()} kcal</b> · 하루 평균 권장량 <b>${t.tdee.toLocaleString()} kcal</b> · 다이어트 목표 <b>${t.goal.toLocaleString()} kcal</b>`;
+        updateSummary();
+      }
+      document.getElementById("saveBodyBtn").addEventListener("click", () => {
+        const b = {
+          h: Number(document.getElementById("bHeight").value) || 162,
+          w: Number(document.getElementById("bWeight").value) || 55,
+          gw: Number(document.getElementById("bGoalW").value) || 50,
+          age: Number(document.getElementById("bAge").value) || 25,
+          gender: document.getElementById("bGender").value,
+          act: Number(document.getElementById("bAct").value) || 1.375
+        };
+        try { localStorage.setItem(BODY_KEY, JSON.stringify(b)); } catch (e) {}
+        loadBodyUI();
+        updateExEstimate();
+        showToast("신체 정보와 목표 칼로리를 저장했어요!");
+      });
+
+      let bodyCollapsed = false;
+      document.getElementById("toggleBodyBtn").addEventListener("click", () => {
+        bodyCollapsed = !bodyCollapsed;
+        document.getElementById("bodyFormWrap").classList.toggle("hidden", bodyCollapsed);
+        document.getElementById("toggleBodyBtn").textContent = bodyCollapsed ? "펴기 ▼" : "접기 ▲";
+      });
+
+      // 식단 기록
+      function loadFoodLogs() {
+        try {
+          const all = JSON.parse(localStorage.getItem(FOOD_KEY) || "[]");
+          return all.filter(x => x.day === todayKey());
+        } catch (e) { return []; }
+      }
+      function saveFoodLogs(todayList) {
+        try { localStorage.setItem(FOOD_KEY, JSON.stringify(todayList)); } catch (e) {}
+      }
+
+      function loadExLogs() {
+        try {
+          const all = JSON.parse(localStorage.getItem(EX_KEY) || "[]");
+          return all.filter(x => x.day === todayKey());
+        } catch (e) { return []; }
+      }
+      function saveExLogs(todayList) {
+        try { localStorage.setItem(EX_KEY, JSON.stringify(todayList)); } catch (e) {}
+      }
+
+      function updateSummary() {
+        const t = calcTargets(getBody());
+        const foods = loadFoodLogs();
+        const exs = loadExLogs();
+        const eaten = foods.reduce((s, x) => s + (Number(x.kcal) || 0), 0);
+        const burned = exs.reduce((s, x) => s + (Number(x.kcal) || 0), 0);
+        const remain = t.goal - eaten + burned;
+        document.getElementById("goalCalText").textContent = t.goal.toLocaleString();
+        document.getElementById("eatenCalText").textContent = eaten.toLocaleString();
+        document.getElementById("burnedCalText").textContent = burned.toLocaleString();
+        document.getElementById("remainCal").textContent = `${remain.toLocaleString()} kcal`;
+        const pct = Math.min(100, Math.max(0, Math.round((eaten / Math.max(1, t.goal + burned)) * 100)));
+        document.getElementById("calProgress").style.width = pct + "%";
+      }
+
+      // 음식 검색
+      function renderFoodSearch() {
+        const q = (document.getElementById("foodSearch").value || "").trim().toLowerCase();
+        const list = DATA.foods.filter(f => {
+          if (foodCat !== "all" && f.cat !== foodCat) return false;
+          if (!q) return true;
+          return f.name.toLowerCase().includes(q) || f.cat.toLowerCase().includes(q);
+        }).slice(0, 80);
+        const box = document.getElementById("foodResults");
+        if (!list.length) {
+          box.innerHTML = `<div style="padding:12px; text-align:center; font-size:13px; color:#776e88;">검색 결과가 없어요. 아래에 직접 적어 추가할 수 있어요!</div>`;
+          return;
+        }
+        box.innerHTML = list.map((f, idx) => `
+          <button type="button" class="food-pick" data-fidx="${idx}">
+            <div>
+              <strong>${f.name}</strong>
+              <small>${f.unit} · 탄 ${f.c}g · 단 ${f.p}g · 지 ${f.f}g</small>
+            </div>
+            <span>${f.kcal} kcal</span>
+          </button>
+        `).join("");
+        box.querySelectorAll(".food-pick").forEach(btn => {
+          btn.addEventListener("click", () => {
+            const item = list[Number(btn.dataset.fidx)];
+            selectedBaseFood = item;
+            applyFoodRatio();
+          });
+        });
+      }
+
+      function applyFoodRatio() {
+        if (!selectedBaseFood) return;
+        const r = Number(document.getElementById("foodRatio").value) || 1;
+        document.getElementById("foodNameInp").value = r === 1 ? selectedBaseFood.name : `${selectedBaseFood.name} ×${r}`;
+        document.getElementById("foodKcalInp").value = Math.round(selectedBaseFood.kcal * r);
+      }
+
+      document.getElementById("foodRatio").addEventListener("change", applyFoodRatio);
+      document.getElementById("foodSearch").addEventListener("input", renderFoodSearch);
+      document.querySelectorAll("#foodCatChips .chip").forEach(c => {
+        c.addEventListener("click", () => {
+          foodCat = c.dataset.fcat;
+          document.querySelectorAll("#foodCatChips .chip").forEach(x => x.classList.toggle("active", x === c));
+          renderFoodSearch();
+        });
+      });
+
+      // 사진 업로드 (작게 리사이즈해서 저장)
+      document.getElementById("foodPhotoInp").addEventListener("change", (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          const img = new Image();
+          img.onload = () => {
+            const maxW = 480;
+            const scale = Math.min(1, maxW / img.width);
+            const canvas = document.createElement("canvas");
+            canvas.width = Math.round(img.width * scale);
+            canvas.height = Math.round(img.height * scale);
+            canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+            currentPhotoData = canvas.toDataURL("image/jpeg", 0.72);
+            const prev = document.getElementById("foodPhotoPreview");
+            prev.src = currentPhotoData;
+            prev.classList.remove("hidden");
+            document.getElementById("clearPhotoBtn").classList.remove("hidden");
+            guessFoodFromImage(canvas, file.name);
+          };
+          img.src = ev.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+
+      function guessFoodFromImage(canvas, fileName) {
+        const ctx = canvas.getContext("2d");
+        const w = canvas.width, h = canvas.height;
+        const data = ctx.getImageData(0, 0, w, h).data;
+        let greenCnt = 0, redCnt = 0, goldCnt = 0, darkCnt = 0, brightCnt = 0, total = 0;
+        for (let i = 0; i < data.length; i += 16) {
+          const r = data[i], g = data[i + 1], b = data[i + 2];
+          total++;
+          const lum = 0.299 * r + 0.587 * g + 0.114 * b;
+          if (g > r + 15 && g > b + 15) greenCnt++;
+          else if (r > g + 35 && r > b + 35) redCnt++;
+          else if (r > 155 && g > 115 && b < 110 && r > b + 40) goldCnt++;
+          if (lum < 75) darkCnt++;
+          else if (lum > 195) brightCnt++;
+        }
+        const gRate = greenCnt / Math.max(1, total);
+        const rRate = redCnt / Math.max(1, total);
+        const goRate = goldCnt / Math.max(1, total);
+        const dRate = darkCnt / Math.max(1, total);
+
+        let candidates = [];
+        const cleanName = String(fileName || "").toLowerCase();
+        const nameMatch = DATA.foods.filter(f => cleanName && cleanName.includes(f.name.split(" ")[0].replace(/\[.*?\]/g, "").trim().toLowerCase()));
+        if (nameMatch.length) {
+          candidates = nameMatch.slice(0, 4);
+        } else if (gRate >= 0.14) {
+          candidates = ["그린 샐러드", "연어포케", "시금치·콩나물 나물", "아보카도 토스트"];
+        } else if (rRate >= 0.14) {
+          candidates = ["김치찌개", "떡볶이", "제육볶음", "비빔냉면"];
+        } else if (goRate >= 0.18) {
+          candidates = ["후라이드 치킨", "돈까스", "김치볶음밥", "크루아상"];
+        } else if (dRate >= 0.35) {
+          candidates = ["아메리카노", "카페라떼", "짜장면", "삼겹살 구이"];
+        } else {
+          candidates = ["흰쌀밥", "김밥", "잔치국수", "삶은 계란"];
+        }
+
+        const matchedFoods = candidates.map(c => typeof c === "string" ? DATA.foods.find(f => f.name.includes(c)) : c).filter(Boolean);
+        if (!matchedFoods.length) return;
+
+        const top = matchedFoods[0];
+        selectedBaseFood = top;
+        applyFoodRatio();
+
+        const box = document.getElementById("photoGuessBox");
+        const title = document.getElementById("photoGuessTitle");
+        const chips = document.getElementById("photoGuessChips");
+        title.textContent = `🔍 사진 색감을 분석해서 '${top.name}' (${top.kcal} kcal) 정도로 추정했어요! (다르면 눌러서 변경)`;
+        chips.innerHTML = matchedFoods.map((f, idx) => `<button type="button" class="chip ${idx === 0 ? "active" : ""}" data-gidx="${idx}">${f.name} (${f.kcal}kcal)</button>`).join("");
+        chips.querySelectorAll(".chip").forEach(btn => {
+          btn.addEventListener("click", () => {
+            const picked = matchedFoods[Number(btn.dataset.gidx)];
+            selectedBaseFood = picked;
+            applyFoodRatio();
+            chips.querySelectorAll(".chip").forEach(x => x.classList.toggle("active", x === btn));
+            title.textContent = `🔍 '${picked.name}' (${picked.kcal} kcal) 선택됨! 필요하면 숫자만 수정하세요.`;
+          });
+        });
+        box.classList.remove("hidden");
+      }
+
+      document.getElementById("clearPhotoBtn").addEventListener("click", () => {
+        currentPhotoData = "";
+        document.getElementById("foodPhotoPreview").classList.add("hidden");
+        document.getElementById("photoGuessBox").classList.add("hidden");
+        document.getElementById("clearPhotoBtn").classList.add("hidden");
+        document.getElementById("foodPhotoInp").value = "";
+      });
+
+      document.getElementById("addFoodBtn").addEventListener("click", () => {
+        const name = (document.getElementById("foodNameInp").value || "").trim();
+        const kcal = Number(document.getElementById("foodKcalInp").value) || 0;
+        if (!name && !currentPhotoData) { showToast("음식 이름이나 사진을 넣어 주세요!"); return; }
+        const r = Number(document.getElementById("foodRatio").value) || 1;
+        const c = selectedBaseFood ? Math.round(selectedBaseFood.c * r) : 0;
+        const p = selectedBaseFood ? Math.round(selectedBaseFood.p * r) : 0;
+        const f = selectedBaseFood ? Math.round(selectedBaseFood.f * r) : 0;
+        const list = loadFoodLogs();
+        const now = new Date();
+        list.unshift({
+          day: todayKey(),
+          time: `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`,
+          name: name || "음식 사진 기록",
+          kcal, c, p, f,
+          photo: currentPhotoData
+        });
+        saveFoodLogs(list);
+        document.getElementById("foodNameInp").value = "";
+        document.getElementById("foodKcalInp").value = "";
+        selectedBaseFood = null;
+        document.getElementById("clearPhotoBtn").click();
+        renderFoodLogs();
+        updateSummary();
+        showToast("오늘 식단에 추가했어요!");
+      });
+
+      function renderFoodLogs() {
+        const list = loadFoodLogs();
+        const box = document.getElementById("foodLogList");
+        const tc = list.reduce((s, x) => s + (x.c || 0), 0);
+        const tp = list.reduce((s, x) => s + (x.p || 0), 0);
+        const tf = list.reduce((s, x) => s + (x.f || 0), 0);
+        document.getElementById("macroSummary").textContent = list.length ? `탄 ${tc}g · 단 ${tp}g · 지 ${tf}g` : "";
+        if (!list.length) {
+          box.innerHTML = `<div style="text-align:center; padding:18px 8px; color:#796f8b; font-size:14px;">아직 오늘 먹은 기록이 없어요!</div>`;
+          return;
+        }
+        box.innerHTML = list.map((x, idx) => `
+          <div class="log-item">
+            <div style="display:flex; align-items:center; gap:10px; min-width:0;">
+              ${x.photo ? `<img src="${x.photo}" class="log-thumb" alt="식단">` : ""}
+              <div style="min-width:0;">
+                <div style="font-size:15px; font-weight:800; color:#2b2238;">${x.name}</div>
+                <div style="font-size:12.5px; color:#6a617d;">${x.time} · ${x.kcal.toLocaleString()} kcal</div>
+              </div>
+            </div>
+            <button type="button" class="del-btn" data-fdel="${idx}">삭제</button>
+          </div>
+        `).join("");
+        box.querySelectorAll("[data-fdel]").forEach(b => {
+          b.addEventListener("click", () => {
+            const cur = loadFoodLogs();
+            cur.splice(Number(b.dataset.fdel), 1);
+            saveFoodLogs(cur);
+            renderFoodLogs();
+            updateSummary();
+          });
+        });
+      }
+
+      // 운동 기록
+      function initExerciseSelect() {
+        const sel = document.getElementById("exSelect");
+        sel.innerHTML = DATA.exercises.map((e, i) => `<option value="${i}">${e.name} (${e.part})</option>`).join("");
+        updateExEstimate();
+      }
+      function updateExEstimate() {
+        const idx = Number(document.getElementById("exSelect").value) || 0;
+        const ex = DATA.exercises[idx] || DATA.exercises[0];
+        const min = Number(document.getElementById("exMinInp").value) || 0;
+        const w = getBody().w || 55;
+        const kcal = Math.round(ex.met * 3.5 * w / 200 * min);
+        document.getElementById("exEstCal").textContent = kcal;
+        return { ex, min, kcal };
+      }
+      document.getElementById("exSelect").addEventListener("change", updateExEstimate);
+      document.getElementById("exMinInp").addEventListener("input", updateExEstimate);
+
+      document.getElementById("addExBtn").addEventListener("click", () => {
+        const { ex, min, kcal } = updateExEstimate();
+        if (min <= 0) return;
+        const list = loadExLogs();
+        list.unshift({ day: todayKey(), name: ex.name, min, kcal });
+        saveExLogs(list);
+        renderExLogs();
+        updateSummary();
+        showToast(`${ex.name} ${min}분 기록 완료!`);
+      });
+
+      function renderExLogs() {
+        const list = loadExLogs();
+        const box = document.getElementById("exLogList");
+        if (!list.length) {
+          box.innerHTML = `<div style="text-align:center; padding:10px; color:#796f8b; font-size:13.5px;">오늘 기록된 운동이 없어요.</div>`;
+          return;
+        }
+        box.innerHTML = list.map((x, idx) => `
+          <div class="log-item">
+            <div>
+              <div style="font-size:15px; font-weight:800;">${x.name}</div>
+              <div style="font-size:12.5px; color:#6a617d;">${x.min}분 · -${x.kcal} kcal 소모</div>
+            </div>
+            <button type="button" class="del-btn" data-edel="${idx}">삭제</button>
+          </div>
+        `).join("");
+        box.querySelectorAll("[data-edel]").forEach(b => {
+          b.addEventListener("click", () => {
+            const cur = loadExLogs();
+            cur.splice(Number(b.dataset.edel), 1);
+            saveExLogs(cur);
+            renderExLogs();
+            updateSummary();
+          });
+        });
+      }
+
+      // 공용 타이머 함수
+      function bindTimers(container, prefix) {
+        container.querySelectorAll("[data-tstart]").forEach(btn => {
+          const id = btn.dataset.tstart;
+          const baseSec = Number(btn.dataset.sec);
+          const disp = document.getElementById(`${prefix}-t-${id}`);
+          let left = baseSec;
+          btn.addEventListener("click", () => {
+            if (timerHandles[id]) {
+              clearInterval(timerHandles[id]);
+              timerHandles[id] = null;
+              btn.textContent = "▶️ 시작";
+              return;
+            }
+            btn.textContent = "⏸️ 멈춤";
+            timerHandles[id] = setInterval(() => {
+              left--;
+              if (left <= 0) {
+                clearInterval(timerHandles[id]);
+                timerHandles[id] = null;
+                left = baseSec;
+                disp.textContent = `${baseSec}초`;
+                btn.textContent = "▶️ 시작";
+                showToast("완료! 잘했어요 👏");
+                return;
+              }
+              disp.textContent = `${left}초`;
+            }, 1000);
+          });
+          const rst = container.querySelector(`[data-trst="${id}"]`);
+          if (rst) {
+            rst.addEventListener("click", () => {
+              if (timerHandles[id]) { clearInterval(timerHandles[id]); timerHandles[id] = null; }
+              left = baseSec;
+              disp.textContent = `${baseSec}초`;
+              btn.textContent = "▶️ 시작";
+            });
+          }
+        });
+      }
+
+      function renderFollowWorkouts() {
+        const box = document.getElementById("followWorkoutList");
+        box.innerHTML = DATA.followWorkouts.map((w, idx) => `
+          <div class="guide-card">
+            <div class="guide-head">
+              <div style="width:42px; height:42px; border-radius:12px; background:#e6f6ed; color:#1f7a4c; display:flex; align-items:center; justify-content:center; font-size:16px; font-weight:900; flex-shrink:0;">${idx + 1}</div>
+              <div>
+                <h4 class="guide-name">${w.name}</h4>
+                <span class="guide-part">${w.part}</span>
+              </div>
+            </div>
+            <div class="guide-benefit">💡 <b>효과:</b> ${w.benefit}</div>
+            <div class="guide-steps">${w.steps.join("<br>")}</div>
+            <div class="guide-tip">⚠️ 포인트: ${w.tip}</div>
+            <div class="timer-bar">
+              <span class="timer-num" id="wk-t-${w.id}">${w.sec}초</span>
+              <div class="timer-btns">
+                <button type="button" class="btn-sub" data-tstart="${w.id}" data-sec="${w.sec}">▶️ 시작</button>
+                <button type="button" class="btn-sub" data-trst="${w.id}">초기화</button>
+              </div>
+            </div>
+          </div>
+        `).join("");
+        bindTimers(box, "wk");
+      }
+
+      function renderStretches() {
+        const box = document.getElementById("stretchList");
+        const list = DATA.stretches.filter(s => stretchCat === "all" || s.cat === stretchCat);
+        box.innerHTML = list.map((s, idx) => `
+          <div class="guide-card">
+            <div class="guide-head">
+              <div style="width:42px; height:42px; border-radius:12px; background:#eaf7f1; color:#1f7a4c; display:flex; align-items:center; justify-content:center; font-size:16px; font-weight:900; flex-shrink:0;">${idx + 1}</div>
+              <div>
+                <h4 class="guide-name">${s.name}</h4>
+                <span class="guide-part">${s.cat} · ${s.part}</span>
+              </div>
+            </div>
+            <div class="guide-benefit">✨ <b>좋아지는 곳:</b> ${s.benefit}</div>
+            <div class="guide-steps">${s.steps.join("<br>")}</div>
+            <div class="guide-tip">🌿 주의: ${s.tip}</div>
+            <div class="timer-bar">
+              <span class="timer-num" id="st-t-${s.id}">${s.sec}초</span>
+              <div class="timer-btns">
+                <button type="button" class="btn-sub" data-tstart="${s.id}" data-sec="${s.sec}">▶️ 시작</button>
+                <button type="button" class="btn-sub" data-trst="${s.id}">초기화</button>
+              </div>
+            </div>
+          </div>
+        `).join("");
+        bindTimers(box, "st");
+      }
+
+      document.querySelectorAll("#stretchCatChips .chip").forEach(c => {
+        c.addEventListener("click", () => {
+          stretchCat = c.dataset.scat;
+          document.querySelectorAll("#stretchCatChips .chip").forEach(x => x.classList.toggle("active", x === c));
+          renderStretches();
+        });
+      });
+
+      function renderMassages() {
+        const box = document.getElementById("massageList");
+        box.innerHTML = DATA.massages.map((m, idx) => `
+          <div class="guide-card">
+            <div class="guide-head">
+              <div style="width:42px; height:42px; border-radius:12px; background:#fdeef4; color:#b84370; display:flex; align-items:center; justify-content:center; font-size:16px; font-weight:900; flex-shrink:0;">${idx + 1}</div>
+              <div>
+                <h4 class="guide-name">${m.symptom}</h4>
+                <span class="guide-part">📍 ${m.target}</span>
+              </div>
+            </div>
+            <div class="guide-benefit">💆‍♀️ <b>도움 되는 점:</b> ${m.benefit}</div>
+            <div class="guide-steps">${m.how.join("<br>")}</div>
+            <div class="guide-tip">⚠️ 주의사항: ${m.caution}</div>
+          </div>
+        `).join("");
+      }
+
+      // BGM & 음량 조절 (명시적 재생/정지 버튼만)
+      (function () {
+        const VOL_KEY = "pf_bgm_vol";
+        const audio = document.getElementById("appBgmAudio");
+        const playBtn = document.getElementById("bgmPlayBtn");
+        const gearBtn = document.getElementById("bgmGearBtn");
+        const panel = document.getElementById("bgmPanel");
+        const range = document.getElementById("bgmVolRange");
+        const volTxt = document.getElementById("bgmVolTxt");
+        let vol = 20;
+        try {
+          const sv = Number(localStorage.getItem(VOL_KEY));
+          if (!isNaN(sv) && sv >= 0 && sv <= 100 && localStorage.getItem(VOL_KEY) !== null) vol = sv;
+        } catch (e) {}
+        audio.volume = vol / 100;
+        range.value = String(vol);
+        volTxt.textContent = vol + "%";
+
+        function syncPlayBtn() {
+          playBtn.textContent = audio.paused ? "▶️ 배경음" : "⏸️ 멈춤";
+        }
+        playBtn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          if (audio.paused) {
+            audio.volume = vol / 100;
+            const p = audio.play();
+            if (p && p.then) p.then(syncPlayBtn).catch(() => {});
+          } else {
+            audio.pause();
+            syncPlayBtn();
+          }
+        });
+        gearBtn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          panel.classList.toggle("hidden");
+        });
+        range.addEventListener("input", () => {
+          vol = Number(range.value);
+          volTxt.textContent = vol + "%";
+          audio.volume = vol / 100;
+          try { localStorage.setItem(VOL_KEY, String(vol)); } catch (err) {}
+        });
+        document.addEventListener("click", (e) => {
+          if (!panel.contains(e.target) && e.target !== gearBtn) panel.classList.add("hidden");
+        });
+      })();
+
+      // 조용한 Pull-to-Refresh
+      (function () {
+        let startY = 0, pulling = false, ready = false;
+        window.addEventListener("touchstart", (e) => {
+          const tag = e.target && e.target.tagName ? e.target.tagName.toUpperCase() : "";
+          if (tag === "INPUT" || tag === "SELECT" || tag === "TEXTAREA") { pulling = false; return; }
+          if ((window.scrollY || 0) <= 2 && e.touches.length === 1) {
+            startY = e.touches[0].clientY; pulling = true; ready = false;
+          } else pulling = false;
+        }, { passive: true });
+        window.addEventListener("touchmove", (e) => {
+          if (!pulling || !e.touches.length) return;
+          const dy = e.touches[0].clientY - startY;
+          if (dy > 16 && (window.scrollY || 0) <= 2) ready = dy >= 60;
+          else if (dy < -5) pulling = false;
+        }, { passive: true });
+        function endPtr() {
+          if (!pulling) return;
+          pulling = false;
+          if (ready) setTimeout(() => location.reload(), 60);
+        }
+        window.addEventListener("touchend", endPtr, { passive: true });
+        window.addEventListener("touchcancel", endPtr, { passive: true });
+      })();
+
+      // 초기화
+      loadBodyUI();
+      renderFoodSearch();
+      renderFoodLogs();
+      initExerciseSelect();
+      renderExLogs();
+      renderFollowWorkouts();
+      renderStretches();
+      renderMassages();
+      try {
+        const last = localStorage.getItem(TAB_KEY);
+        if (["food", "workout", "stretch", "massage"].includes(last)) switchTab(last);
+      } catch (e) {}
+    })();
+  </script>
+  <script>
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").catch(() => {});
+      });
+    }
+  </script>
+</body>
+</html>
