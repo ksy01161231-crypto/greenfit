@@ -528,11 +528,7 @@
       </div>
 
       <div class="panel">
-        <div class="panel-title"><span>🔥 보고 따라하는 홈트 (14종 · 어디에 좋은지 + 타이머)</span></div>
-        <div style="margin-bottom:12px; border-radius:14px; overflow:hidden; background:#141a17;">
-          <video src="ex_coach.mp4" autoplay loop muted playsinline controls style="width:100%; display:block; max-height:240px; object-fit:cover;"></video>
-          <div style="padding:7px 11px; font-size:12px; font-weight:700; color:#d8f5e5; background:#1f382b;">🏋️‍♂️ 남자 코치 시범 영상 (185cm 탄탄한 홈트 자세)</div>
-        </div>
+        <div class="panel-title"><span>🔥 보고 따라하는 홈트 (14종 · 번호를 눌러 보세요!)</span></div>
         <div id="followWorkoutList"></div>
       </div>
     </section>
@@ -540,11 +536,7 @@
     <!-- 3. 스트레칭 전용 -->
     <section id="tab-stretch" class="hidden">
       <div class="panel">
-        <div class="panel-title"><span>🧘‍♀️ 부위별 스트레칭 (16종)</span></div>
-        <div style="margin-bottom:12px; border-radius:14px; overflow:hidden; background:#141a17;">
-          <video src="stretch_coach.mp4" autoplay loop muted playsinline controls style="width:100%; display:block; max-height:240px; object-fit:cover;"></video>
-          <div style="padding:7px 11px; font-size:12px; font-weight:700; color:#d8f5e5; background:#1f382b;">🧘‍♀️ 여자 코치 시범 영상 (165cm 슬림 스트레칭)</div>
-        </div>
+        <div class="panel-title"><span>🧘‍♀️ 부위별 스트레칭 (16종 · 번호를 눌러 보세요!)</span></div>
         <div class="chips" id="stretchCatChips">
           <button type="button" class="chip active" data-scat="all">전체</button>
           <button type="button" class="chip" data-scat="목 · 어깨">목 · 어깨</button>
@@ -558,11 +550,7 @@
     <!-- 4. 안마 · 지압 가이드 -->
     <section id="tab-massage" class="hidden">
       <div class="panel">
-        <div class="panel-title"><span>💆‍♀️ 증상별 안마 · 지압 (12종)</span></div>
-        <div style="margin-bottom:12px; border-radius:14px; overflow:hidden; background:#141a17;">
-          <video src="massage_coach.mp4" autoplay loop muted playsinline controls style="width:100%; display:block; max-height:240px; object-fit:cover;"></video>
-          <div style="padding:7px 11px; font-size:12px; font-weight:700; color:#d8f5e5; background:#1f382b;">💆‍♀️ 여자 코치 시범 영상 (목·어깨 셀프 지압)</div>
-        </div>
+        <div class="panel-title"><span>💆‍♀️ 증상별 안마 · 지압 (12종 · 번호를 눌러 보세요!)</span></div>
         <div id="massageList"></div>
       </div>
     </section>
@@ -1077,29 +1065,64 @@
         });
       }
 
+      function getExMedia(id) {
+        const coreIds = ["burpee", "plank", "sideplank", "mountain", "bridge", "bicycle", "legraise", "kneepushup"];
+        return coreIds.includes(id) ? "ex_core_coach.mp4" : "ex_coach.mp4";
+      }
+      function getStretchMedia(cat) {
+        return cat === "목 · 어깨" ? "stretch_coach.mp4" : "stretch_lower_coach.mp4";
+      }
+      function getMassageMedia(idx) {
+        return idx < 4 || idx === 11 ? "massage_coach.mp4" : "massage_lymph_coach.mp4";
+      }
+      function renderCoachMedia(src, label) {
+        if (src.endsWith(".mp4")) {
+          return `<div style="margin:10px 0; border-radius:12px; overflow:hidden; background:#141a17;"><video src="${src}" autoplay loop muted playsinline controls style="width:100%; display:block; max-height:220px; object-fit:cover;"></video><div style="padding:6px 10px; font-size:11.5px; font-weight:700; color:#d8f5e5; background:#1f382b;">${label}</div></div>`;
+        }
+        return `<div style="margin:10px 0; border-radius:12px; overflow:hidden; background:#141a17;"><img src="${src}" alt="${label}" style="width:100%; display:block; max-height:220px; object-fit:cover;" /><div style="padding:6px 10px; font-size:11.5px; font-weight:700; color:#d8f5e5; background:#1f382b;">${label}</div></div>`;
+      }
+      function bindAccordions(container) {
+        container.querySelectorAll(".acc-head").forEach(head => {
+          head.addEventListener("click", () => {
+            const body = head.nextElementSibling;
+            const arrow = head.querySelector(".acc-arrow");
+            const isHidden = body.classList.contains("hidden");
+            body.classList.toggle("hidden", !isHidden);
+            if (arrow) arrow.textContent = isHidden ? "▲" : "▼";
+          });
+        });
+      }
+
       function renderFollowWorkouts() {
         const box = document.getElementById("followWorkoutList");
         box.innerHTML = DATA.followWorkouts.map((w, idx) => `
           <div class="guide-card">
-            <div class="guide-head">
-              <div style="width:42px; height:42px; border-radius:12px; background:#e6f6ed; color:#1f7a4c; display:flex; align-items:center; justify-content:center; font-size:16px; font-weight:900; flex-shrink:0;">${idx + 1}</div>
-              <div>
-                <h4 class="guide-name">${w.name}</h4>
-                <span class="guide-part">${w.part}</span>
+            <div class="guide-head acc-head" style="cursor:pointer; justify-content:space-between;">
+              <div style="display:flex; align-items:center; gap:10px; min-width:0;">
+                <div style="width:38px; height:38px; border-radius:11px; background:#e6f6ed; color:#1f7a4c; display:flex; align-items:center; justify-content:center; font-size:15px; font-weight:900; flex-shrink:0;">${idx + 1}</div>
+                <div style="min-width:0;">
+                  <h4 class="guide-name">${w.name}</h4>
+                  <span class="guide-part">${w.part}</span>
+                </div>
               </div>
+              <span class="acc-arrow" style="font-size:12px; color:#5a7467; flex-shrink:0;">▼</span>
             </div>
-            <div class="guide-benefit">💡 <b>효과:</b> ${w.benefit}</div>
-            <div class="guide-steps">${w.steps.join("<br>")}</div>
-            <div class="guide-tip">⚠️ 포인트: ${w.tip}</div>
-            <div class="timer-bar">
-              <span class="timer-num" id="wk-t-${w.id}">${w.sec}초</span>
-              <div class="timer-btns">
-                <button type="button" class="btn-sub" data-tstart="${w.id}" data-sec="${w.sec}">▶️ 시작</button>
-                <button type="button" class="btn-sub" data-trst="${w.id}">초기화</button>
+            <div class="acc-body hidden">
+              ${renderCoachMedia(getExMedia(w.id), "🏋️‍♂️ 185cm 남자 코치 자세 시범")}
+              <div class="guide-benefit">💡 <b>효과:</b> ${w.benefit}</div>
+              <div class="guide-steps">${w.steps.join("<br>")}</div>
+              <div class="guide-tip">⚠️ 포인트: ${w.tip}</div>
+              <div class="timer-bar">
+                <span class="timer-num" id="wk-t-${w.id}">${w.sec}초</span>
+                <div class="timer-btns">
+                  <button type="button" class="btn-sub" data-tstart="${w.id}" data-sec="${w.sec}">▶️ 시작</button>
+                  <button type="button" class="btn-sub" data-trst="${w.id}">초기화</button>
+                </div>
               </div>
             </div>
           </div>
         `).join("");
+        bindAccordions(box);
         bindTimers(box, "wk");
       }
 
@@ -1108,25 +1131,32 @@
         const list = DATA.stretches.filter(s => stretchCat === "all" || s.cat === stretchCat);
         box.innerHTML = list.map((s, idx) => `
           <div class="guide-card">
-            <div class="guide-head">
-              <div style="width:42px; height:42px; border-radius:12px; background:#eaf7f1; color:#1f7a4c; display:flex; align-items:center; justify-content:center; font-size:16px; font-weight:900; flex-shrink:0;">${idx + 1}</div>
-              <div>
-                <h4 class="guide-name">${s.name}</h4>
-                <span class="guide-part">${s.cat} · ${s.part}</span>
+            <div class="guide-head acc-head" style="cursor:pointer; justify-content:space-between;">
+              <div style="display:flex; align-items:center; gap:10px; min-width:0;">
+                <div style="width:38px; height:38px; border-radius:11px; background:#eaf7f1; color:#1f7a4c; display:flex; align-items:center; justify-content:center; font-size:15px; font-weight:900; flex-shrink:0;">${idx + 1}</div>
+                <div style="min-width:0;">
+                  <h4 class="guide-name">${s.name}</h4>
+                  <span class="guide-part">${s.cat} · ${s.part}</span>
+                </div>
               </div>
+              <span class="acc-arrow" style="font-size:12px; color:#5a7467; flex-shrink:0;">▼</span>
             </div>
-            <div class="guide-benefit">✨ <b>좋아지는 곳:</b> ${s.benefit}</div>
-            <div class="guide-steps">${s.steps.join("<br>")}</div>
-            <div class="guide-tip">🌿 주의: ${s.tip}</div>
-            <div class="timer-bar">
-              <span class="timer-num" id="st-t-${s.id}">${s.sec}초</span>
-              <div class="timer-btns">
-                <button type="button" class="btn-sub" data-tstart="${s.id}" data-sec="${s.sec}">▶️ 시작</button>
-                <button type="button" class="btn-sub" data-trst="${s.id}">초기화</button>
+            <div class="acc-body hidden">
+              ${renderCoachMedia(getStretchMedia(s.cat), "🧘‍♀️ 165cm 여자 코치 스트레칭 시범")}
+              <div class="guide-benefit">✨ <b>좋아지는 곳:</b> ${s.benefit}</div>
+              <div class="guide-steps">${s.steps.join("<br>")}</div>
+              <div class="guide-tip">🌿 주의: ${s.tip}</div>
+              <div class="timer-bar">
+                <span class="timer-num" id="st-t-${s.id}">${s.sec}초</span>
+                <div class="timer-btns">
+                  <button type="button" class="btn-sub" data-tstart="${s.id}" data-sec="${s.sec}">▶️ 시작</button>
+                  <button type="button" class="btn-sub" data-trst="${s.id}">초기화</button>
+                </div>
               </div>
             </div>
           </div>
         `).join("");
+        bindAccordions(box);
         bindTimers(box, "st");
       }
 
@@ -1142,18 +1172,25 @@
         const box = document.getElementById("massageList");
         box.innerHTML = DATA.massages.map((m, idx) => `
           <div class="guide-card">
-            <div class="guide-head">
-              <div style="width:42px; height:42px; border-radius:12px; background:#fdeef4; color:#b84370; display:flex; align-items:center; justify-content:center; font-size:16px; font-weight:900; flex-shrink:0;">${idx + 1}</div>
-              <div>
-                <h4 class="guide-name">${m.symptom}</h4>
-                <span class="guide-part">📍 ${m.target}</span>
+            <div class="guide-head acc-head" style="cursor:pointer; justify-content:space-between;">
+              <div style="display:flex; align-items:center; gap:10px; min-width:0;">
+                <div style="width:38px; height:38px; border-radius:11px; background:#fdeef4; color:#b84370; display:flex; align-items:center; justify-content:center; font-size:15px; font-weight:900; flex-shrink:0;">${idx + 1}</div>
+                <div style="min-width:0;">
+                  <h4 class="guide-name">${m.symptom}</h4>
+                  <span class="guide-part">📍 ${m.target}</span>
+                </div>
               </div>
+              <span class="acc-arrow" style="font-size:12px; color:#5a7467; flex-shrink:0;">▼</span>
             </div>
-            <div class="guide-benefit">💆‍♀️ <b>도움 되는 점:</b> ${m.benefit}</div>
-            <div class="guide-steps">${m.how.join("<br>")}</div>
-            <div class="guide-tip">⚠️ 주의사항: ${m.caution}</div>
+            <div class="acc-body hidden">
+              ${renderCoachMedia(getMassageMedia(idx), "💆‍♀️ 165cm 여자 코치 지압 시범")}
+              <div class="guide-benefit">💆‍♀️ <b>도움 되는 점:</b> ${m.benefit}</div>
+              <div class="guide-steps">${m.how.join("<br>")}</div>
+              <div class="guide-tip">⚠️ 주의사항: ${m.caution}</div>
+            </div>
           </div>
         `).join("");
+        bindAccordions(box);
       }
 
       // BGM & 음량 조절 (명시적 재생/정지 버튼만)
