@@ -1079,12 +1079,14 @@
         const map = {
           s1: "stretch_coach.mp4",
           s5: "stretch_lower_coach.mp4",
+          s9: "stretch_catcow_coach.mp4",
           s10: "stretch_cobra_coach.mp4",
           s12: "stretch_lower_coach.mp4"
         };
         return map[id] || "";
       }
       function getMassageMedia(idx) {
+        if (idx === 0) return "massage_head_coach.mp4";
         if (idx === 1) return "massage_coach.mp4";
         if (idx === 5 || idx === 9) return "massage_lymph_coach.mp4";
         return "";
