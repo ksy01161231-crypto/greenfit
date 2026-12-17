@@ -1,4 +1,4 @@
-const CACHE_NAME = "greenfit-v6";
+const CACHE_NAME = "greenfit-v7";
 const PRECACHE_URLS = [
   "./",
   "./index.html",
