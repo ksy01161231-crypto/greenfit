@@ -1075,7 +1075,8 @@
           plank: "ex_core_coach.mp4",
           mountain: "ex_core_coach.mp4",
           bridge: "ex_bridge_coach.mp4",
-          calfraise: "ex_calfraise_coach.mp4"
+          calfraise: "ex_calfraise_coach.mp4",
+          kneepushup: "ex_kneepushup_coach.mp4"
         };
         return map[id] || "";
       }
@@ -1090,7 +1091,8 @@
           s10: "stretch_cobra_coach.mp4",
           s11: "stretch_childpose_coach.mp4",
           s12: "stretch_lower_coach.mp4",
-          s13: "stretch_sidebend_coach.mp4"
+          s13: "stretch_sidebend_coach.mp4",
+          s14: "stretch_wrist_coach.mp4"
         };
         return map[id] || "";
       }
@@ -1103,6 +1105,7 @@
         if (idx === 5 || idx === 9) return "massage_lymph_coach.mp4";
         if (idx === 6) return "massage_period_coach.mp4";
         if (idx === 7) return "massage_sleep_coach.mp4";
+        if (idx === 8) return "massage_back_coach.mp4";
         return "";
       }
       function renderCoachMedia(src, label) {
